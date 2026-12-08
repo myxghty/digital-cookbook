@@ -2,7 +2,7 @@
 
 A digital cookbook that works like a real book. Flip through the pages, read recipes, and add or edit your own. Made as a gift for my mother.
 
-**▶️ Open it here:** []
+**Open it here:** [A digital cookbook](https://myxghty.github.io/digital-cookbook/)
 
 ---
 
