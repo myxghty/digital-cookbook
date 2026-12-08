@@ -67,17 +67,39 @@ sendBtn.addEventListener("click", async () => {
     const res = await fetch(url, { method: "POST", headers, body: photoBlob });
     if (res.ok) {
       show(stepDone);
-    } else if (res.status === 409 || res.status === 400) {
-      // a photo was already sent with this code
-      showError("A photo was already sent with this code. On the computer, close the photo box and open it again for a new QR code.");
-    } else {
-      throw new Error(res.status);
+      return;
     }
+
+    // it failed: read what Supabase says, so we know WHY
+    const text = await res.text();
+    let message = text;
+    try { message = JSON.parse(text).message || text; } catch (e) { /* not JSON, keep the text */ }
+
+    if (/duplicate|already exists/i.test(message)) {
+      showError("A photo was already sent with this code. On the computer, close the photo box and open it again for a new QR code.");
+      return;
+    }
+    failed(`Error ${res.status}: ${message}`);
   } catch (e) {
-    sendBtn.disabled = false;
-    sendBtn.textContent = "Try sending again";
+    // the request didn't even reach Supabase (no internet, wrong URL, blocked)
+    failed(`Couldn't reach Supabase: ${e.message}`);
   }
 });
+
+// show the reason under the button, and let them try again
+function failed(reason) {
+  sendBtn.disabled = false;
+  sendBtn.textContent = "Try sending again";
+  let box = document.getElementById("errorDetails");
+  if (!box) {
+    box = document.createElement("p");
+    box.id = "errorDetails";
+    box.style.cssText = "color:#b5543c;font-size:0.85rem;margin-top:14px;word-break:break-word";
+    stepSend.appendChild(box);
+  }
+  box.textContent = reason;
+  console.error(reason);
+}
 
 // phone photos are huge: make it max 1200px so it uploads fast
 function shrinkToBlob(file, maxSize = 1200, quality = 0.85) {
