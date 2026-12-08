@@ -1,12 +1,4 @@
 // ===== Cookbook =====
-//
-// How the book works:
-// - The book is a stack of "leaves" (sheets of paper). Each leaf has a front and a back.
-// - A leaf sits on the right half. Turning it rotates it to the left half, showing its back.
-// - "faces" is the list of every page side in order: cover, contents, recipes..., add page.
-//   Face 0 is the cover (front of leaf 0), face 1 is the back of leaf 0, and so on.
-// - Recipes are saved in this browser (localStorage), so every person has their own book.
-
 const STORAGE_KEY = "cookbook-recipes";
 
 // ---------- Saving and loading ----------
@@ -14,7 +6,7 @@ function loadRecipes() {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved) return JSON.parse(saved);
-  } catch (e) { /* storage blocked: just use the samples */ }
+  } catch (e) {}
   return [];
 }
 
@@ -47,8 +39,6 @@ function buildFaces() {
   const list = [{ type: "cover" }, { type: "contents" }];
   for (const r of recipes) list.push({ type: "recipe", recipe: r });
   list.push({ type: "add" });
-  // the book ends with the back cover, which has to be the back of the last leaf
-  // (an even number of faces), so add an empty page first if needed
   if (list.length % 2 === 0) list.push({ type: "blank" });
   list.push({ type: "back-cover" });
   return list;

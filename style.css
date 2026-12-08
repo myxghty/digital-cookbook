@@ -71,22 +71,20 @@ body {
   transition: transform 0.9s cubic-bezier(.45, .05, .25, 1);
 }
 .leaf.turned { transform: rotateY(-180deg); }
-.leaf.moving { z-index: 500 !important; }     /* a turning page is always on top */
+.leaf.moving { z-index: 500 !important; }  
 .book.no-anim .leaf { transition: none; }
 
-/* each leaf has two sides */
 .face {
   position: absolute;
   inset: 0;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   overflow: hidden;
-  container-type: size;          /* sizes inside a page use cqw: 1cqw = 1% of the page width */
+  container-type: size;
   -webkit-font-smoothing: antialiased;
 }
 .face.back { transform: rotateY(180deg); }
 
-/* ---- A page ---- */
 .page {
   height: 100%;
   background: var(--paper);
@@ -94,18 +92,16 @@ body {
   flex-direction: column;
   padding: 6cqw 7cqw 0;
 }
-/* shade near the spine so it looks like a real open book */
 .face.front .page { box-shadow: inset 18px 0 22px -16px rgba(0, 0, 0, 0.28); border-radius: 0 6px 6px 0; }
 .face.back  .page { box-shadow: inset -18px 0 22px -16px rgba(0, 0, 0, 0.28); border-radius: 6px 0 0 6px; }
 
 .page-body {
   flex: 1;
-  min-height: 0;                 /* lets the inside scroll instead of pushing the footer off */
+  min-height: 0;
   display: flex;
   flex-direction: column;
 }
 
-/* footer: page number in the middle, turn buttons in the corners */
 .page-foot {
   height: 11cqw;
   display: flex;
@@ -148,7 +144,7 @@ body {
   position: relative;
   cursor: pointer;
 }
-.cover::before {                 /* gold border frame */
+.cover::before {
   content: "";
   position: absolute;
   inset: 5cqw;
@@ -174,7 +170,6 @@ body {
 }
 .back-cover { background: var(--cover-dark); border-radius: 10px 0 0 10px; cursor: default; }
 .back-cover::before { inset: 5cqw; }
-/* turn-back button on the back cover */
 .back-cover .corner.prev { left: 4cqw; bottom: 4cqw; background: var(--gold); color: var(--cover-dark); }
 .back-cover .corner.prev:hover { background: #f3d896; }
 
@@ -230,10 +225,10 @@ body {
   place-items: center;
   font-size: 12cqw;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-  transform: rotate(-2deg);      /* like a photo stuck into the book */
+  transform: rotate(-2deg);
 }
 .r-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.r-ingredients { flex: 1; min-width: 0; }   /* long lists just push the method down */
+.r-ingredients { flex: 1; min-width: 0; }
 
 h3 {
   font-family: var(--title-font);

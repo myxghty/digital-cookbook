@@ -1,8 +1,3 @@
-// ===== Phone page: take a photo and send it to the computer =====
-// The computer made a random code and put it in the link (upload.html?code=...).
-// We upload the photo to Supabase Storage as <code>.jpg, and the computer is
-// checking for that exact file every 2 seconds.
-
 const code = new URLSearchParams(location.search).get("code") || "";
 
 const stepTake = document.getElementById("stepTake");
@@ -59,8 +54,6 @@ sendBtn.addEventListener("click", async () => {
       apikey: CONFIG.supabaseAnonKey,
       "Content-Type": "image/jpeg"
     };
-    // old-style "anon" keys (they start with "eyJ") also go in the Authorization header.
-    // new "sb_publishable_..." keys must NOT, Supabase only accepts them in "apikey".
     if (CONFIG.supabaseAnonKey.startsWith("eyJ")) {
       headers.Authorization = `Bearer ${CONFIG.supabaseAnonKey}`;
     }
@@ -86,7 +79,6 @@ sendBtn.addEventListener("click", async () => {
   }
 });
 
-// show the reason under the button, and let them try again
 function failed(reason) {
   sendBtn.disabled = false;
   sendBtn.textContent = "Try sending again";
@@ -101,7 +93,6 @@ function failed(reason) {
   console.error(reason);
 }
 
-// phone photos are huge: make it max 1200px so it uploads fast
 function shrinkToBlob(file, maxSize = 1200, quality = 0.85) {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file);
