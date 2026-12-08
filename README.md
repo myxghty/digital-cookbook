@@ -18,10 +18,10 @@ A digital cookbook that works like a real book. Flip through the pages, read rec
 
 ## How the phone photo works
 
-1. The computer makes a random code and shows a QR code for `upload.html?code=...`
-2. You scan it, and your phone opens the camera page and takes a photo
-3. The phone uploads the photo to Supabase Storage as `<code>.jpg`
-4. The computer checks for that file every 2 seconds, and places it into the cookbook when it arrives
+1. The computer makes a random code and shows a QR code for `upload.html?code=...`.
+2. You scan it, and your phone opens the camera page and takes a photo.
+3. The phone uploads the photo to Supabase Storage as `<code>.jpg`.
+4. The computer checks for that file every 2 seconds, and places it into the cookbook when it arrives.
 
 With the added safety of: Only someone with that exact code can send the photo, and codes expire after 10 minutes.
 
@@ -32,7 +32,7 @@ With the added safety of: Only someone with that exact code can send the photo, 
 
 Everything works without setup except for the phone camera (adding a photo from the computer still works). To turn on the phone camera, refer below.
 
-## ☁️ Turning on the phone camera (Supabase)
+## Turning on the phone camera
 
 You can use a Supabase project you already have. The photos go in their own bucket, separate from everything else.
 
@@ -55,11 +55,10 @@ please don't use the secret key as script.js is public
 
 ## Made with love for
 Mother. She's insanely good at cooking and she was complaining about not being able to have a cookbook so I hope this can help with that.
-Love you mom
-
+Love you mom.
 
 ## AI Disclosure
-AI was used for graphics and animation
+AI was used for graphics and animation.
 ---
 
 Made by [Shesanth](https://github.com/myxghty) 
