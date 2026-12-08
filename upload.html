@@ -57,7 +57,7 @@
 
     <!-- Step 1: take the photo -->
     <section id="stepTake">
-      <h1>Cookbook photo</h1>
+      <h1>📷 Cookbook photo</h1>
       <p>Take a photo of the dish. It will appear on your computer.</p>
       <label class="big-btn">
         Take a photo
@@ -75,21 +75,23 @@
 
     <!-- Step 3: done -->
     <section id="stepDone" hidden>
-      <div class="done"></div>
+      <div class="done">✅</div>
       <h1>Sent!</h1>
       <p>Look at your computer, the photo is on the page now. You can close this tab.</p>
     </section>
 
     <!-- Something wrong with the link -->
     <section id="stepError" hidden>
-      <div class="done"></div>
+      <div class="done">⚠️</div>
       <h1>Hmm</h1>
       <p id="errorText">This link doesn't work. Scan the QR code on the computer again.</p>
     </section>
 
   </main>
 
-  <script src="config.js"></script>
-  <script src="upload.js"></script>
+  <!-- "?v=3" makes phones download the newest version instead of an old saved copy.
+       Change the number whenever you update these files. -->
+  <script src="config.js?v=3"></script>
+  <script src="upload.js?v=3"></script>
 </body>
 </html>
