@@ -1,0 +1,468 @@
+/* ===== Cookbook ===== */
+
+:root {
+  --table: #3a2a20;        /* the wooden table behind the book */
+  --cover: #7a2e2a;        /* cover leather */
+  --cover-dark: #5c201d;
+  --gold: #e8c77d;         /* gold lettering */
+  --paper: #fbf6ec;        /* page colour */
+  --paper-edge: #efe6d3;
+  --ink: #3b2f26;          /* text */
+  --soft: #8a7a69;         /* lighter text */
+  --accent: #b5543c;       /* tomato red for headings and buttons */
+  --blob: #f3e7d1;         /* add-page blobs */
+
+  --title-font: "Playfair Display", Georgia, serif;
+  --text-font: "Lora", Georgia, serif;
+  --hand-font: "Caveat", "Comic Sans MS", cursive;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--table);
+  color: var(--ink);
+  font-family: var(--text-font);
+  overflow: hidden;
+}
+
+.stage {
+  height: 100vh;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  perspective: 2400px;           /* gives the page turns their 3D depth */
+}
+
+.hint {
+  margin: 8px 0 0;
+  color: #b9a48d;
+  font-size: 0.85rem;
+}
+
+/* ---- The book ---- */
+.book {
+  position: relative;
+  /* as big as the screen allows, but always the shape of an open book */
+  width: min(98vw, calc((100vh - 48px) * 1.5));
+  aspect-ratio: 1.5;
+  transform-style: preserve-3d;
+  transition: transform 0.8s ease;
+}
+/* closed: only the cover is showing (on the right half), so slide it to the middle */
+.book.closed { transform: translateX(-25%); }
+/* finished: only the last page is showing on the left, so slide it to the middle */
+.book.ended  { transform: translateX(25%); }
+
+/* A leaf = one sheet of paper. It sits on the right half and turns around its left edge. */
+.leaf {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 50%;
+  height: 100%;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transition: transform 0.9s cubic-bezier(.45, .05, .25, 1);
+}
+.leaf.turned { transform: rotateY(-180deg); }
+.leaf.moving { z-index: 500 !important; }     /* a turning page is always on top */
+.book.no-anim .leaf { transition: none; }
+
+/* each leaf has two sides */
+.face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+  container-type: size;          /* sizes inside a page use cqw: 1cqw = 1% of the page width */
+  -webkit-font-smoothing: antialiased;
+}
+.face.back { transform: rotateY(180deg); }
+
+/* ---- A page ---- */
+.page {
+  height: 100%;
+  background: var(--paper);
+  display: flex;
+  flex-direction: column;
+  padding: 6cqw 7cqw 0;
+}
+/* shade near the spine so it looks like a real open book */
+.face.front .page { box-shadow: inset 18px 0 22px -16px rgba(0, 0, 0, 0.28); border-radius: 0 6px 6px 0; }
+.face.back  .page { box-shadow: inset -18px 0 22px -16px rgba(0, 0, 0, 0.28); border-radius: 6px 0 0 6px; }
+
+.page-body {
+  flex: 1;
+  min-height: 0;                 /* lets the inside scroll instead of pushing the footer off */
+  display: flex;
+  flex-direction: column;
+}
+
+/* footer: page number in the middle, turn buttons in the corners */
+.page-foot {
+  height: 11cqw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  color: var(--soft);
+  font-size: 3cqw;
+}
+.corner {
+  position: absolute;
+  bottom: 2.2cqw;
+  width: 8cqw;
+  height: 8cqw;
+  border: none;
+  border-radius: 50%;
+  background: var(--accent);
+  color: white;
+  font-size: 4.5cqw;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 0.15s, background 0.15s;
+}
+.corner:hover { transform: scale(1.12); background: #9b4430; }
+.corner.prev { left: -2cqw; }
+.corner.next { right: -2cqw; }
+
+/* ---- Cover ---- */
+.cover {
+  height: 100%;
+  background: var(--cover);
+  border-radius: 0 10px 10px 0;
+  box-shadow: inset 14px 0 18px -10px rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: var(--gold);
+  position: relative;
+  cursor: pointer;
+}
+.cover::before {                 /* gold border frame */
+  content: "";
+  position: absolute;
+  inset: 5cqw;
+  border: 2px solid var(--gold);
+  border-radius: 6px;
+  opacity: 0.7;
+}
+.cover-emoji { font-size: 14cqw; margin-bottom: 4cqw; }
+.cover h1 {
+  font-family: var(--title-font);
+  font-weight: 800;
+  font-size: 10cqw;
+  line-height: 1.1;
+  margin: 0 8cqw 3cqw;
+}
+.cover p { font-family: var(--hand-font); font-size: 6cqw; margin: 0; }
+.cover .open-hint {
+  position: absolute;
+  bottom: 9cqw;
+  font-family: var(--text-font);
+  font-size: 3cqw;
+  opacity: 0.8;
+}
+.back-cover { background: var(--cover-dark); border-radius: 10px 0 0 10px; cursor: default; }
+.back-cover::before { inset: 5cqw; }
+/* turn-back button on the back cover */
+.back-cover .corner.prev { left: 4cqw; bottom: 4cqw; background: var(--gold); color: var(--cover-dark); }
+.back-cover .corner.prev:hover { background: #f3d896; }
+
+/* ---- Contents page ---- */
+.contents h2 {
+  font-family: var(--title-font);
+  font-size: 8cqw;
+  text-align: center;
+  color: var(--accent);
+  margin: 2cqw 0 5cqw;
+}
+.contents ol { list-style: none; padding: 0; margin: 0; overflow-y: auto; }
+.contents li {
+  display: flex;
+  align-items: baseline;
+  gap: 1.5cqw;
+  font-size: 4cqw;
+  padding: 1.4cqw 0;
+  cursor: pointer;
+}
+.contents li:hover .c-title { color: var(--accent); }
+.contents .dots { flex: 1; border-bottom: 2px dotted #d4c6ae; }
+.contents .c-num { color: var(--soft); }
+
+/* ---- Recipe page (the 4 parts) ---- */
+.recipe { position: relative; }
+
+/* part 1: big title, top centre */
+.r-title {
+  font-family: var(--title-font);
+  font-size: 7.5cqw;
+  text-align: center;
+  color: var(--accent);
+  margin: 1cqw 9cqw 4cqw;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+/* parts 2 + 3: photo on the left, ingredients on the right */
+.r-middle {
+  display: flex;
+  gap: 5cqw;
+  margin-bottom: 4cqw;
+}
+.r-photo {
+  flex: none;
+  width: 36cqw;
+  height: 36cqw;
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--paper-edge);
+  display: grid;
+  place-items: center;
+  font-size: 12cqw;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  transform: rotate(-2deg);      /* like a photo stuck into the book */
+}
+.r-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.r-ingredients { flex: 1; min-width: 0; }   /* long lists just push the method down */
+
+h3 {
+  font-family: var(--title-font);
+  font-size: 4.2cqw;
+  margin: 0 0 1.5cqw;
+  color: var(--ink);
+}
+.r-ingredients ul, .r-steps ol {
+  margin: 0;
+  padding-left: 5cqw;
+  font-size: 3.1cqw;
+  line-height: 1.5;
+}
+
+/* part 4: the method across the bottom */
+.r-steps { flex: 1; min-height: 0; overflow-y: auto; }
+.r-steps li { margin-bottom: 1cqw; }
+
+/* edit / delete buttons, top corner of a recipe page */
+.page-tools {
+  position: absolute;
+  top: -5cqw;
+  right: -5cqw;
+  display: flex;
+  gap: 1.5cqw;
+}
+.tool {
+  border: none;
+  background: transparent;
+  font-size: 3.4cqw;
+  cursor: pointer;
+  opacity: 0.45;
+  transition: opacity 0.15s, transform 0.15s;
+}
+.tool:hover { opacity: 1; transform: scale(1.15); }
+
+/* ---- Add / edit page: the 4 parts become blobs ---- */
+.blob {
+  position: relative;
+  background: var(--blob);
+  border: 2px dashed #d8c3a0;
+  border-radius: 22px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.blob:hover { background: #efdfc3; border-color: var(--accent); }
+.blob .plus {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5cqw;
+  text-align: center;
+  font-family: var(--hand-font);
+  font-size: 5.5cqw;
+  color: var(--soft);
+  pointer-events: none;
+}
+.blob .plus b {
+  display: inline-grid;
+  place-items: center;
+  width: 7cqw;
+  height: 7cqw;
+  border-radius: 50%;
+  background: var(--accent);
+  color: white;
+  font-family: var(--text-font);
+  font-size: 5cqw;
+}
+
+/* the text box inside a blob only shows once it's clicked or has something in it */
+.blob .field {
+  display: none;
+  width: 100%;
+  height: 100%;
+  border: none;
+  background: transparent;
+  resize: none;
+  font: inherit;
+  font-size: 3.4cqw;
+  color: var(--ink);
+  padding: 2.5cqw 3.5cqw;
+  outline: none;
+}
+.blob.active { cursor: text; background: #fffaf0; border-style: solid; border-color: #d8c3a0; }
+.blob.active .plus { display: none; }
+.blob.active .field { display: block; }
+
+.b-title { height: 11cqw; margin: 0 2cqw 4cqw; }
+.b-title .field {
+  font-family: var(--title-font);
+  font-size: 6cqw;
+  text-align: center;
+  color: var(--accent);
+  padding: 0 3cqw;
+}
+.b-photo { flex: none; width: 36cqw; height: 36cqw; overflow: hidden; }
+.b-photo .plus { flex-direction: column; }
+.b-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.b-photo.has-photo .plus { display: none; }
+.b-photo .change {
+  position: absolute;
+  bottom: 2cqw;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 2.6cqw;
+  background: rgba(0, 0, 0, 0.6);
+  color: white;
+  padding: 0.8cqw 2.5cqw;
+  border-radius: 99px;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.b-ingredients { flex: 1; height: 36cqw; }
+.b-steps { flex: 1; min-height: 14cqw; }
+
+.editor-actions {
+  display: flex;
+  justify-content: center;
+  gap: 3cqw;
+  margin-top: 3cqw;
+}
+.btn {
+  font-family: var(--text-font);
+  font-size: 3.2cqw;
+  padding: 1.8cqw 5cqw;
+  border-radius: 99px;
+  border: 2px solid var(--accent);
+  background: var(--accent);
+  color: white;
+  cursor: pointer;
+  transition: transform 0.15s, background 0.15s;
+}
+.btn:hover { transform: translateY(-2px); }
+.btn.ghost { background: transparent; color: var(--accent); }
+.editor-label {
+  text-align: center;
+  font-family: var(--hand-font);
+  font-size: 4.5cqw;
+  color: var(--soft);
+  margin: -2cqw 0 2cqw;
+}
+
+/* empty page at the very end */
+.blank-page { display: grid; place-items: center; color: #d7c9b1; font-family: var(--hand-font); font-size: 6cqw; }
+
+/* ---- Photo popup ---- */
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 12, 8, 0.6);
+  display: grid;
+  place-items: center;
+  z-index: 1000;
+  padding: 20px;
+}
+.modal-box {
+  position: relative;
+  background: var(--paper);
+  border-radius: 16px;
+  padding: 28px 32px;
+  width: min(640px, 100%);
+  text-align: center;
+  animation: popIn 0.25s ease-out;
+}
+.modal-box h2 { font-family: var(--title-font); color: var(--accent); margin: 0 0 20px; }
+.modal-close {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  border: none;
+  background: none;
+  font-size: 28px;
+  color: var(--soft);
+  cursor: pointer;
+}
+.photo-options { display: flex; gap: 20px; }
+.photo-option {
+  flex: 1;
+  background: white;
+  border: 1px solid var(--paper-edge);
+  border-radius: 12px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.photo-option h3 { font-size: 1rem; margin-bottom: 12px; }
+.qr-box { width: 180px; height: 180px; display: grid; place-items: center; }
+.qr-box svg { width: 100%; height: 100%; }
+.qr-box .no-setup { font-size: 0.85rem; color: var(--soft); }
+.small { font-size: 0.8rem; color: var(--soft); margin: 10px 0 0; }
+.small a { color: var(--accent); }
+.pick-btn {
+  display: inline-block;
+  padding: 12px 22px;
+  border-radius: 99px;
+  background: var(--accent);
+  color: white;
+  cursor: pointer;
+}
+.pick-btn:hover { background: #9b4430; }
+
+/* ---- Toast message ---- */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: var(--paper);
+  padding: 10px 20px;
+  border-radius: 99px;
+  font-size: 0.9rem;
+  z-index: 2000;
+  animation: popIn 0.2s ease-out;
+}
+
+@keyframes popIn { from { opacity: 0; transform: scale(0.95); } }
+.toast { animation-name: toastIn; }
+@keyframes toastIn { from { opacity: 0; transform: translate(-50%, 10px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .leaf, .book { transition: none !important; }
+}
+
+/* small screens: options stack */
+@media (max-width: 600px) {
+  .photo-options { flex-direction: column; }
+}

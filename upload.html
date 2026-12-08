@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add a photo to the cookbook</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📷</text></svg>">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Lora:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: #3a2a20;
+      font-family: "Lora", Georgia, serif;
+      color: #3b2f26;
+    }
+    .card {
+      width: min(420px, 100%);
+      background: #fbf6ec;
+      border-radius: 18px;
+      padding: 28px 22px;
+      text-align: center;
+    }
+    h1 { font-family: "Playfair Display", Georgia, serif; color: #b5543c; margin: 0 0 8px; font-size: 1.6rem; }
+    p { margin: 0 0 18px; color: #8a7a69; }
+    .big-btn {
+      display: block;
+      width: 100%;
+      padding: 18px;
+      border: none;
+      border-radius: 14px;
+      background: #b5543c;
+      color: white;
+      font: inherit;
+      font-size: 1.15rem;
+      cursor: pointer;
+    }
+    .big-btn.ghost { background: transparent; color: #b5543c; border: 2px solid #b5543c; margin-top: 10px; }
+    .big-btn:disabled { opacity: 0.6; }
+    #preview {
+      width: 100%;
+      aspect-ratio: 1;
+      object-fit: cover;
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+    .done { font-size: 3rem; margin: 10px 0; }
+  </style>
+</head>
+<body>
+  <main class="card">
+
+    <!-- Step 1: take the photo -->
+    <section id="stepTake">
+      <h1>Cookbook photo</h1>
+      <p>Take a photo of the dish. It will appear on your computer.</p>
+      <label class="big-btn">
+        Take a photo
+        <!-- capture="environment" opens the back camera straight away on phones -->
+        <input type="file" id="camera" accept="image/*" capture="environment" hidden>
+      </label>
+    </section>
+
+    <!-- Step 2: check it and send it -->
+    <section id="stepSend" hidden>
+      <img id="preview" alt="Your photo">
+      <button class="big-btn" id="sendBtn">Send to cookbook</button>
+      <button class="big-btn ghost" id="retakeBtn">Take another</button>
+    </section>
+
+    <!-- Step 3: done -->
+    <section id="stepDone" hidden>
+      <div class="done"></div>
+      <h1>Sent!</h1>
+      <p>Look at your computer, the photo is on the page now. You can close this tab.</p>
+    </section>
+
+    <!-- Something wrong with the link -->
+    <section id="stepError" hidden>
+      <div class="done"></div>
+      <h1>Hmm</h1>
+      <p id="errorText">This link doesn't work. Scan the QR code on the computer again.</p>
+    </section>
+
+  </main>
+
+  <script src="config.js"></script>
+  <script src="upload.js"></script>
+</body>
+</html>
